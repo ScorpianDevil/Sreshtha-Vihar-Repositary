@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sreshtha Vihar — Resident Directory Form</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #F6F5F1;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #FAF9F6;
+      --bg-input: #FCFCFA;
+      --text-ink: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --accent-forest: #0F5132;
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.08);
+      --accent-brass: #B45309;
+      --accent-brass-soft: rgba(180, 83, 9, 0.09);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.07);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.06);
+      --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(15, 23, 42, 0.09);
+      --radius-card: 20px;
+      --radius-input: 12px;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    /* Subtle architectural dot/grid texture */
+    body {
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(180deg, #FAF9F6 0%, #F6F5F1 40%, #F2F0EA 100%);
+      background-size: 28px 28px, 100% 100%;
+      min-height: 100vh;
+    }
+
+    /* Top Sticky Progress Bar */
+    .progress-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(15, 23, 42, 0.06);
+      z-index: 60;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-forest), var(--accent-emerald), #10B981);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 44px 24px 80px;
+      }
+    }
+
+    /* Header */
+    .site-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .society-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-forest);
+      margin-bottom: 16px;
+    }
+
+    .society-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+    }
+
+    .site-title {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-ink);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .site-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 20px;
+      line-height: 1.6;
+    }
+
+    /* Live Completion Strip */
+    .completion-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .completion-strip strong {
+      color: var(--accent-forest);
+      font-family: var(--font-mono);
+    }
+
+    /* Rules Accordion Card */
+    .rules-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(180, 83, 9, 0.2);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+
+    .rules-toggle {
+      width: 100%;
+      background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%);
+      border: none;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      color: var(--text-ink);
+      transition: background 0.2s ease;
+    }
+
+    .rules-toggle:hover {
+      background: #FFFBF2;
+    }
+
+    .rules-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .rules-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-brass-soft);
+      color: var(--accent-brass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rules-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .rules-card.open .rules-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      opacity: 0;
+    }
+
+    .accordion.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .rules-list {
+      list-style: none;
+      padding: 4px 18px 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      gap: 10px;
+      margin-top: 0;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      padding-top: 8px;
+    }
+
+    .rule-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--accent-brass-soft);
+      color: var(--accent-brass);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Section Cards */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 22px 18px;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .section-card {
+        padding: 28px 30px;
+      }
+    }
+
+    .section-card:hover {
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-step {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-forest);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 81, 50, 0.2);
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-ink);
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Form Grid & Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label,
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .req {
+      color: var(--accent-brass);
+      font-weight: 700;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: -2px;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .input::placeholder {
+      color: #94A3B8;
+      font-weight: 400;
+    }
+
+    .input:hover,
+    .select:hover {
+      border-color: rgba(15, 23, 42, 0.25);
+    }
+
+    .input:focus,
+    .select:focus {
+      background: #FFFFFF;
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 0 3.5px rgba(5, 150, 105, 0.14);
+    }
+
+    .input:disabled {
+      background: #F1F0EC;
+      color: #94A3B8;
+      cursor: not-allowed;
+      border-color: var(--border-hairline);
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+
+    .maintenance-divider {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .input-upper {
+      text-transform: uppercase;
+    }
+    .input-upper::placeholder {
+      text-transform: none;
+    }
+
+    /* Phone Input Group */
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .input-group:focus-within {
+      background: #FFFFFF;
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 0 3.5px rgba(5, 150, 105, 0.14);
+    }
+
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #F1F0EC;
+      border-right: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .input-group input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-ink);
+      outline: none;
+      letter-spacing: 0.03em;
+      min-width: 0;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      padding: 4px;
+      height: 46px;
+    }
+
+    .stepper-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--text-ink);
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      user-select: none;
+    }
+
+    .stepper-btn:hover {
+      background: var(--accent-emerald-soft);
+      border-color: rgba(5, 150, 105, 0.25);
+      color: var(--accent-forest);
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.94);
+    }
+
+    .stepper-input {
+      width: 60px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-ink);
+      outline: none;
+    }
+
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    /* Inline Error Message */
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--danger);
+      margin-top: 2px;
+    }
+
+    .error-msg.visible {
+      display: flex;
+    }
+
+    /* ========================================
+       SECTION 2: ARCHITECTURAL BUILDING PICKER
+       ======================================== */
+    .parking-toggle-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: #F1F0EC;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      max-width: 440px;
+      margin: 0 auto 22px;
+    }
+
+    .parking-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .parking-btn:hover {
+      color: var(--text-ink);
+    }
+
+    .parking-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-forest);
+      border-color: var(--border-hairline);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+    }
+
+    /* Architectural Elevation Stage */
+    .building-stage {
+      background: linear-gradient(180deg, #F0F5F2 0%, #F7F6F2 65%, #ECEAE2 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 26px 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle architectural sky/grid lines behind building */
+    .building-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .building-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 390px;
+      margin: 0 auto;
+    }
+
+    /* Roof Parapet / Terrace */
+    .bldg-roof {
+      margin: 0 6px;
+      position: relative;
+    }
+
+    .roof-cap {
+      height: 10px;
+      width: 48%;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%);
+      border-radius: 6px 6px 0 0;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-bottom: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roof-slab {
+      height: 18px;
+      background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+      border-radius: 6px 6px 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 12px -4px rgba(15, 23, 42, 0.25);
+    }
+
+    .roof-slab span {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      color: rgba(255, 255, 255, 0.65);
+      text-transform: uppercase;
+    }
+
+    /* Stacked Floor Plates */
+    .floor-stack {
+      padding: 8px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    /* Side structural columns */
+    .floor-stack::before,
+    .floor-stack::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: -8px;
+      width: 8px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      z-index: 0;
+    }
+    .floor-stack::before { left: 10px; border-radius: 0 0 2px 2px; }
+    .floor-stack::after { right: 10px; border-radius: 0 0 2px 2px; }
+
+    /* Individual Clickable Floor Plate */
+    .floor-plate {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      border-radius: 12px;
+      padding: 11px 13px 9px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(15, 23, 42, 0.04);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.25s ease,
+                  background 0.22s ease;
+    }
+
+    .floor-plate:hover {
+      transform: translateY(-2px);
+      border-color: rgba(5, 150, 105, 0.45);
+      box-shadow: 0 8px 18px -6px rgba(15, 81, 50, 0.14);
+    }
+
+    .floor-plate:focus-visible {
+      outline: 2px solid var(--accent-emerald);
+      outline-offset: 2px;
+    }
+
+    .floor-plate.selected {
+      transform: translateY(-2px) scale(1.012);
+      background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 55%, #FFFBEB 100%);
+      border-color: var(--accent-emerald);
+      box-shadow: 0 10px 24px -8px rgba(5, 150, 105, 0.26), inset 0 -2px 0 rgba(5, 150, 105, 0.2);
+    }
+
+    .floor-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .floor-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .floor-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: var(--text-ink);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      transition: all 0.22s ease;
+    }
+
+    .floor-plate.selected .floor-tag {
+      background: var(--accent-forest);
+      color: #FFFFFF;
+      border-color: var(--accent-forest);
+    }
+
+    .floor-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: color 0.22s ease;
+    }
+
+    .floor-plate.selected .floor-label {
+      color: var(--accent-forest);
+    }
+
+    .floor-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(15, 23, 42, 0.18);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+
+    .floor-plate.selected .floor-check {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #FFFFFF;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+    }
+
+    /* Architectural Windowpanes + Balcony Railing */
+    .window-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .window-pane {
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.28s ease;
+    }
+
+    /* Window mullion & subtle reflection */
+    .window-pane::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, 0.65) 47%, rgba(255, 255, 255, 0.65) 53%, transparent 53%);
+    }
+
+    .floor-plate:hover .window-pane {
+      background: linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%);
+      border-color: rgba(5, 150, 105, 0.35);
+    }
+
+    .floor-plate.selected .window-pane {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 45%, #34D399 130%);
+      border-color: rgba(5, 150, 105, 0.55);
+      box-shadow: 0 0 10px rgba(5, 150, 105, 0.25), inset 0 1px 3px rgba(255, 255, 255, 0.9);
+    }
+
+    .balcony-bar {
+      height: 7px;
+      border-top: 2px solid #94A3B8;
+      border-bottom: 1px solid #CBD5E1;
+      border-radius: 1px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #94A3B8 0px,
+        #94A3B8 1.5px,
+        transparent 1.5px,
+        transparent 9px
+      );
+      transition: all 0.25s ease;
+    }
+
+    .floor-plate.selected .balcony-bar {
+      border-top-color: var(--accent-forest);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(15, 81, 50, 0.55) 0px,
+        rgba(15, 81, 50, 0.55) 1.5px,
+        transparent 1.5px,
+        transparent 9px
+      );
+    }
+
+    /* Stilt Parking / Ground Plinth Base */
+    .bldg-base {
+      margin: 8px 10px 0;
+      border-radius: 0 0 12px 12px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-top: 3px solid #475569;
+      padding: 12px 12px 10px;
+      position: relative;
+      overflow: hidden;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.35s ease, border-color 0.35s ease, min-height 0.35s ease;
+    }
+
+    .bldg-base.no-stilt {
+      background: linear-gradient(180deg, #E8EFE9 0%, #D9E5DC 65%, #CFC9BC 100%);
+      border-top-color: #78716C;
+      min-height: 72px;
+    }
+
+    .base-scene-wrap {
+      position: relative;
+      width: 100%;
+      height: 44px;
+    }
+
+    .base-scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      transition: opacity 0.32s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stilt-scene {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .bldg-base.no-stilt .stilt-scene {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .garden-scene {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      justify-content: space-around;
+      padding: 0 6px;
+    }
+
+    .bldg-base.no-stilt .garden-scene {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .pillar {
+      width: 9px;
+      height: 40px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #94A3B8 0%, #64748B 100%);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .car-slot {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 1px;
+    }
+
+    .base-caption {
+      text-align: center;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #334155;
+      transition: color 0.3s ease;
+    }
+
+    .bldg-base.no-stilt .base-caption {
+      color: var(--accent-forest);
+    }
+
+    .ground-line {
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #94A3B8 15%, #64748B 50%, #94A3B8 85%, transparent);
+      border-radius: 99px;
+      margin-top: 6px;
+    }
+
+    /* Live Floor Summary Pill Strip */
+    .floor-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+    }
+
+    .floor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .floor-pill.has-selection {
+      color: var(--accent-forest);
+    }
+
+    .clear-floors-btn {
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .clear-floors-btn:hover:not(:disabled) {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .clear-floors-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .floor-reminder {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Tactile Radio Cards (Owner/Tenant & Chowkidar Yes/No) */
+    .radio-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .radio-card {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .radio-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-card-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-input);
+      transition: all 0.2s ease;
+    }
+
+    .radio-card:hover .radio-card-inner {
+      border-color: rgba(15, 23, 42, 0.25);
+      background: #FFFFFF;
+    }
+
+    .radio-card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #F1F0EC;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .radio-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .radio-card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .radio-card input:checked + .radio-card-inner {
+      background: #F0FDF4;
+      border-color: var(--accent-emerald);
+      box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.2);
+    }
+
+    .radio-card input:checked + .radio-card-inner .radio-card-icon {
+      background: var(--accent-forest);
+      color: #FFFFFF;
+    }
+
+    .radio-card input[value="Tenant"]:checked + .radio-card-inner {
+      background: #FFFBEB;
+      border-color: var(--accent-brass);
+      box-shadow: 0 4px 12px -4px rgba(180, 83, 9, 0.18);
+    }
+
+    .radio-card input[value="Tenant"]:checked + .radio-card-inner .radio-card-icon {
+      background: var(--accent-brass);
+      color: #FFFFFF;
+    }
+
+    /* Conditional Nested Subsection Card */
+    .subsection-box {
+      margin-top: 18px;
+      padding: 20px 18px;
+      border-radius: 14px;
+      border: 1px dashed rgba(180, 83, 9, 0.35);
+      background: #FFFDF8;
+    }
+
+    .subsection-box.emerald {
+      border-color: rgba(5, 150, 105, 0.35);
+      background: #F7FDF9;
+    }
+
+    .subsection-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent-brass);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .subsection-box.emerald .subsection-title {
+      color: var(--accent-forest);
+    }
+
+    .month-year-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+    }
+
+    /* Submit Footer */
+    .submit-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 0;
+    }
+
+    @media (min-width: 600px) {
+      .submit-bar {
+        flex-direction: row;
+      }
+    }
+
+    .demo-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-forest) 0%, #0D6E45 100%);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px -4px rgba(15, 81, 50, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    @media (min-width: 600px) {
+      .submit-btn {
+        width: auto;
+        min-width: 220px;
+      }
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -6px rgba(15, 81, 50, 0.5);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .shake {
+      animation: shake 0.32s ease;
+    }
+
+    /* Confirmation View */
+    .success-card {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card-hover);
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .success-card {
+        padding: 44px 40px;
+      }
+    }
+
+    .success-card.visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+
+    .success-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-ink);
+    }
+
+    .success-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      margin-bottom: 24px;
+    }
+
+    .summary-table {
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 8px 18px;
+      margin-bottom: 20px;
+    }
+
+    .summary-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    @media (min-width: 540px) {
+      .summary-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+    }
+
+    .summary-key {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .summary-val {
+      font-size: 13.5px;
+      color: var(--text-ink);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    @media (min-width: 540px) {
+      .summary-val {
+        text-align: right;
+      }
+    }
+
+    .json-toggle-btn {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .json-toggle-btn:hover {
+      border-color: var(--accent-emerald);
+      color: var(--accent-forest);
+    }
+
+    .json-box {
+      position: relative;
+      margin-top: 10px;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      overflow-x: auto;
+    }
+
+    .json-box pre {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #A7F3D0;
+      padding-right: 60px;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .secondary-btn {
+      margin-top: 22px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--accent-forest);
+      color: var(--accent-forest);
+      background: #F7FDF9;
+    }
+
+    .site-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 32px;
+    }
+
+    .sr-hidden {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Fixed Progress Bar -->
+  <div class="progress-bar-wrap" aria-hidden="true">
+    <div id="progressBar" class="progress-bar-fill"></div>
+  </div>
+
+  <main class="container">
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="society-badge">
+        <span class="society-dot"></span>
+        <span>Sreshtha Vihar Managing Committee</span>
+      </div>
+      <h1 class="site-title">Sreshtha Vihar Resident Directory Form</h1>
+
+      <div class="completion-strip">
+        <span>Form Progress</span>
+        <strong id="progressLabel">0% complete</strong>
+      </div>
+
+      <!-- Collapsible Rules Card -->
+      <div id="rulesCard" class="rules-card">
+        <button type="button" id="rulesToggle" class="rules-toggle" aria-expanded="false">
+          <span class="rules-toggle-left">
+            <span class="rules-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </span>
+            <span>Before you fill (5 quick rules)</span>
+          </span>
+          <svg class="rules-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div id="rulesAccordion" class="accordion">
+          <div class="accordion-inner">
+            <ol class="rules-list">
+              <li><span class="rule-num">1</span><span>One senior member of the family/unit should fill the form.</span></li>
+              <li><span class="rule-num">2</span><span>Fill only for the floor(s) owned and used as your residence or currently unoccupied.</span></li>
+              <li><span class="rule-num">3</span><span>Floors that are rented out should be filled by the tenants only.</span></li>
+              <li><span class="rule-num">4</span><span>Houses with stilt parking: floors are numbered <strong>1F, 2F, 3F, 4F</strong>.</span></li>
+              <li><span class="rule-num">5</span><span>Houses without stilt parking: ground floor is filled as <strong>1F</strong>, subsequent floors accordingly.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN FORM -->
+    <form id="directoryForm" class="form-stack" novalidate>
+
+      <!-- Hidden Honeypot -->
+      <div class="sr-hidden" aria-hidden="true">
+        <label for="website">Website</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <!-- SECTION 1: Resident & Unit Details -->
+      <section class="section-card" aria-labelledby="sec1-title">
+        <div class="section-header">
+          <div class="section-step">01</div>
+          <div>
+            <h2 id="sec1-title" class="section-title">Resident &amp; Unit Details</h2>
+            <p class="section-desc">Primary contact information for your household.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="email">Email Address <span id="emailReqStar" class="req">*</span></label>
+            <input type="email" id="email" name="email" class="input" placeholder="name@example.com" required />
+            <label class="checkbox-row" for="noEmailCheckbox">
+              <input type="checkbox" id="noEmailCheckbox" name="noEmailCheckbox" />
+              <span>No Email ID</span>
+            </label>
+            <span id="emailError" class="error-msg">Please enter a valid email address.</span>
+          </div>
+
+          <div class="field">
+            <label for="fullName">Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" name="fullName" class="input" placeholder="e.g. Rajesh Sharma" required />
+            <span id="fullNameError" class="error-msg">Enter a valid name (letters, spaces, . or - only, min 2 chars).</span>
+          </div>
+
+          <div class="field">
+            <label for="houseNumber">House Number <span class="req">*</span></label>
+            <select id="houseNumber" name="houseNumber" class="select" required>
+              <option value="" disabled selected>Select House Number (1–153)</option>
+            </select>
+            <span id="houseNumberError" class="error-msg">Please select your house number.</span>
+          </div>
+
+          <div class="field">
+            <label for="mobileNumber">Mobile Number <span class="req">*</span></label>
+            <div id="mobileGroup" class="input-group">
+              <span class="input-prefix">+91</span>
+              <input type="tel" id="mobileNumber" name="mobileNumber" inputmode="numeric" maxlength="10" placeholder="9876543210" required />
+            </div>
+            <span id="mobileNumberError" class="error-msg">Enter a valid 10-digit Indian mobile number (starts with 6–9).</span>
+          </div>
+
+          <div class="field">
+            <label for="familyMembers">Total Family Members Residing <span class="req">*</span></label>
+            <span class="field-hint">Including yourself</span>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-target="familyMembers" data-action="dec" aria-label="Decrease family members">−</button>
+              <input type="number" id="familyMembers" name="familyMembers" class="stepper-input" min="1" max="30" value="1" required />
+              <button type="button" class="stepper-btn" data-target="familyMembers" data-action="inc" aria-label="Increase family members">+</button>
+            </div>
+            <span id="familyMembersError" class="error-msg">Minimum 1 member is required.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Interactive 4-Floor Building Selector -->
+      <section id="floorSection" class="section-card" aria-labelledby="sec2-title">
+        <div class="section-header">
+          <div class="section-step">02</div>
+          <div>
+            <h2 id="sec2-title" class="section-title">Select Your Floor(s) <span class="req">*</span></h2>
+            <p class="section-desc">Tap one or more floors on the building elevation below.</p>
+          </div>
+        </div>
+
+        <!-- Stilt / No Stilt Toggle -->
+        <div class="parking-toggle-bar" role="group" aria-label="Parking type">
+          <button type="button" id="btnStiltYes" class="parking-btn active">With Stilt Parking</button>
+          <button type="button" id="btnStiltNo" class="parking-btn">Without Stilt (Ground = 1F)</button>
+        </div>
+
+        <!-- Architectural Elevation Illustration -->
+        <div class="building-stage">
+          <div class="building-wrapper">
+
+            <!-- Roof -->
+            <div class="bldg-roof">
+              <div class="roof-cap"></div>
+              <div class="roof-slab"><span>Terrace / Roof</span></div>
+            </div>
+
+            <!-- 4 Clickable Floor Plates -->
+            <div class="floor-stack">
+
+              <!-- 4F -->
+              <button type="button" class="floor-plate" data-floor="4F" aria-pressed="false">
+                <div class="floor-top-row">
+                  <div class="floor-meta">
+                    <span class="floor-tag">4F</span>
+                    <span class="floor-label" data-label-stilt="Fourth Floor" data-label-nostilt="Third Floor (above G)">Fourth Floor</span>
+                  </div>
+                  <span class="floor-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </div>
+                <div class="window-row">
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                </div>
+                <div class="balcony-bar"></div>
+              </button>
+
+              <!-- 3F -->
+              <button type="button" class="floor-plate" data-floor="3F" aria-pressed="false">
+                <div class="floor-top-row">
+                  <div class="floor-meta">
+                    <span class="floor-tag">3F</span>
+                    <span class="floor-label" data-label-stilt="Third Floor" data-label-nostilt="Second Floor (above G)">Third Floor</span>
+                  </div>
+                  <span class="floor-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </div>
+                <div class="window-row">
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                </div>
+                <div class="balcony-bar"></div>
+              </button>
+
+              <!-- 2F -->
+              <button type="button" class="floor-plate" data-floor="2F" aria-pressed="false">
+                <div class="floor-top-row">
+                  <div class="floor-meta">
+                    <span class="floor-tag">2F</span>
+                    <span class="floor-label" data-label-stilt="Second Floor" data-label-nostilt="First Floor (above G)">Second Floor</span>
+                  </div>
+                  <span class="floor-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </div>
+                <div class="window-row">
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                </div>
+                <div class="balcony-bar"></div>
+              </button>
+
+              <!-- 1F -->
+              <button type="button" class="floor-plate" data-floor="1F" aria-pressed="false">
+                <div class="floor-top-row">
+                  <div class="floor-meta">
+                    <span class="floor-tag">1F</span>
+                    <span class="floor-label" data-label-stilt="First Floor/Upper Ground Floor" data-label-nostilt="Ground Floor (entered as 1F)">First Floor/Upper Ground Floor</span>
+                  </div>
+                  <span class="floor-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </div>
+                <div class="window-row">
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                  <span class="window-pane"></span>
+                </div>
+                <div class="balcony-bar"></div>
+              </button>
+
+            </div>
+
+            <!-- Stilt Parking (Front-View Cars) / Ground Plinth (Plants) -->
+            <div id="buildingBase" class="bldg-base">
+              <div class="base-scene-wrap">
+                <!-- Stilt Parking Scene with 2 Front-View Parked Cars -->
+                <div class="base-scene stilt-scene" aria-hidden="false">
+                  <div class="pillar"></div>
+                  <div class="car-slot">
+                    <svg width="56" height="36" viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Parked car front view">
+                      <!-- Tires -->
+                      <rect x="8" y="30" width="9" height="9" rx="2.5" fill="#0F172A"/>
+                      <rect x="47" y="30" width="9" height="9" rx="2.5" fill="#0F172A"/>
+                      <!-- Side Mirrors -->
+                      <rect x="4" y="16" width="5" height="4" rx="1.5" fill="#0F5132"/>
+                      <rect x="55" y="16" width="5" height="4" rx="1.5" fill="#0F5132"/>
+                      <!-- Roof & Cabin -->
+                      <path d="M16 6.5C17 4.5 18.8 3.5 21 3.5H43C45.2 3.5 47 4.5 48 6.5L53 18H11L16 6.5Z" fill="#0F5132"/>
+                      <!-- Windshield -->
+                      <path d="M18.2 7.5C18.8 6.3 19.9 5.8 21.2 5.8H42.8C44.1 5.8 45.2 6.3 45.8 7.5L49.5 16.5H14.5L18.2 7.5Z" fill="#D1FAE5" fill-opacity="0.9"/>
+                      <!-- Main Front Body / Bumper -->
+                      <rect x="7" y="17" width="50" height="16" rx="4" fill="#0F5132"/>
+                      <rect x="6" y="27.5" width="52" height="5.5" rx="2.5" fill="#0A3A24"/>
+                      <!-- Headlights -->
+                      <rect x="10" y="20" width="10" height="4.5" rx="1.8" fill="#FEF3C7"/>
+                      <rect x="44" y="20" width="10" height="4.5" rx="1.8" fill="#FEF3C7"/>
+                      <!-- Grille -->
+                      <rect x="23" y="21" width="18" height="4.5" rx="1.5" fill="#0F172A" fill-opacity="0.65"/>
+                      <line x1="25" y1="23.25" x2="39" y2="23.25" stroke="#94A3B8" stroke-width="0.9"/>
+                      <!-- License Plate -->
+                      <rect x="26.5" y="28.5" width="11" height="3.2" rx="0.8" fill="#FFFFFF" fill-opacity="0.88"/>
+                    </svg>
+                  </div>
+                  <div class="pillar"></div>
+                  <div class="car-slot">
+                    <svg width="56" height="36" viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Parked SUV front view">
+                      <!-- Tires -->
+                      <rect x="7" y="30" width="10" height="9" rx="2.5" fill="#0F172A"/>
+                      <rect x="47" y="30" width="10" height="9" rx="2.5" fill="#0F172A"/>
+                      <!-- Side Mirrors -->
+                      <rect x="3" y="15.5" width="5" height="4.5" rx="1.5" fill="#475569"/>
+                      <rect x="56" y="15.5" width="5" height="4.5" rx="1.5" fill="#475569"/>
+                      <!-- Roof Rails -->
+                      <rect x="15" y="2" width="34" height="1.8" rx="0.9" fill="#64748B"/>
+                      <!-- Roof & Cabin -->
+                      <path d="M14 5.5C15 4 16.5 3.5 18.5 3.5H45.5C47.5 3.5 49 4 50 5.5L54 17.5H10L14 5.5Z" fill="#475569"/>
+                      <!-- Windshield -->
+                      <path d="M16.5 6.8C17.1 5.9 18 5.5 19.2 5.5H44.8C46 5.5 46.9 5.9 47.5 6.8L50.8 16H13.2L16.5 6.8Z" fill="#E2E8F0" fill-opacity="0.92"/>
+                      <!-- Main Front Body / Bumper -->
+                      <rect x="6" y="16.5" width="52" height="16.5" rx="3.8" fill="#475569"/>
+                      <rect x="5.5" y="27.5" width="53" height="5.5" rx="2.2" fill="#334155"/>
+                      <!-- Headlights -->
+                      <rect x="9.5" y="19.5" width="10.5" height="4.2" rx="1.5" fill="#FEF3C7"/>
+                      <rect x="44" y="19.5" width="10.5" height="4.2" rx="1.5" fill="#FEF3C7"/>
+                      <!-- Grille -->
+                      <rect x="22.5" y="19.5" width="19" height="6" rx="1.5" fill="#1E293B"/>
+                      <line x1="27" y1="19.5" x2="27" y2="25.5" stroke="#94A3B8" stroke-width="0.9"/>
+                      <line x1="32" y1="19.5" x2="32" y2="25.5" stroke="#94A3B8" stroke-width="0.9"/>
+                      <line x1="37" y1="19.5" x2="37" y2="25.5" stroke="#94A3B8" stroke-width="0.9"/>
+                      <!-- License Plate -->
+                      <rect x="26.5" y="28.5" width="11" height="3.2" rx="0.8" fill="#FFFFFF" fill-opacity="0.88"/>
+                    </svg>
+                  </div>
+                  <div class="pillar"></div>
+                </div>
+
+                <!-- Without Stilt Scene with Potted Plants, Shrubs & Entrance Steps -->
+                <div class="base-scene garden-scene" aria-hidden="true">
+                  <!-- Left Potted Plant -->
+                  <svg width="34" height="38" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 23C18 17 12 12 7 13C7 19 12 24 18 23Z" fill="#10B981"/>
+                    <path d="M18 23C18 16 24 11 29 12C29 18 24 24 18 23Z" fill="#059669"/>
+                    <path d="M18 22C15 16 16 8 18 5C20 8 21 16 18 22Z" fill="#047857"/>
+                    <path d="M11 26H25L23 37H13L11 26Z" fill="#B45309"/>
+                    <rect x="9.5" y="23.5" width="17" height="3.2" rx="1.5" fill="#D97706"/>
+                  </svg>
+                  <!-- Left Shrub -->
+                  <svg width="44" height="24" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="13" cy="15" r="8" fill="#059669"/>
+                    <circle cx="24" cy="11" r="10" fill="#10B981"/>
+                    <circle cx="34" cy="15" r="7.5" fill="#047857"/>
+                    <rect x="4" y="20" width="38" height="3.5" rx="1.75" fill="#78716C"/>
+                  </svg>
+                  <!-- Entrance Steps -->
+                  <svg width="64" height="24" viewBox="0 0 68 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="4" width="40" height="6" rx="1.5" fill="#A8A29E"/>
+                    <rect x="8" y="10" width="52" height="6.5" rx="1.5" fill="#D6D3D1"/>
+                    <rect x="2" y="16.5" width="64" height="7" rx="1.5" fill="#E7E5E4"/>
+                  </svg>
+                  <!-- Right Shrub -->
+                  <svg width="44" height="24" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="15" r="7.5" fill="#047857"/>
+                    <circle cx="23" cy="11" r="10" fill="#10B981"/>
+                    <circle cx="34" cy="15" r="8" fill="#059669"/>
+                    <rect x="4" y="20" width="38" height="3.5" rx="1.75" fill="#78716C"/>
+                  </svg>
+                  <!-- Right Potted Plant -->
+                  <svg width="34" height="38" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 23C18 17 12 12 7 13C7 19 12 24 18 23Z" fill="#059669"/>
+                    <path d="M18 23C18 16 24 11 29 12C29 18 24 24 18 23Z" fill="#10B981"/>
+                    <path d="M18 22C15 16 16 8 18 5C20 8 21 16 18 22Z" fill="#047857"/>
+                    <path d="M11 26H25L23 37H13L11 26Z" fill="#B45309"/>
+                    <rect x="9.5" y="23.5" width="17" height="3.2" rx="1.5" fill="#D97706"/>
+                  </svg>
+                </div>
+              </div>
+              <div id="baseText" class="base-caption">Stilt Parking (G)</div>
+            </div>
+            <div class="ground-line"></div>
+          </div>
+        </div>
+
+        <!-- Live Selection Pill Strip -->
+        <div class="floor-summary-strip">
+          <div id="floorSummaryPill" class="floor-pill">No floors selected yet</div>
+          <button type="button" id="clearFloorsBtn" class="clear-floors-btn" disabled>Clear</button>
+        </div>
+        <span id="floorError" class="error-msg" style="margin-top: 8px; justify-content: center;">Please select at least one floor on the building.</span>
+        <p class="floor-reminder">Select only floors you reside in or that are unoccupied.</p>
+      </section>
+
+      <!-- SECTION 3: Occupancy Status (+ Conditional Landlord Information) -->
+      <section class="section-card" aria-labelledby="sec3-title">
+        <div class="section-header">
+          <div class="section-step">03</div>
+          <div>
+            <h2 id="sec3-title" class="section-title">Occupancy Status <span class="req">*</span></h2>
+            <p class="section-desc">Are you the owner or a tenant of this unit?</p>
+          </div>
+        </div>
+
+        <div class="radio-card-grid" role="radiogroup" aria-label="Occupancy Status">
+          <label class="radio-card">
+            <input type="radio" name="ownershipStatus" value="Owner" />
+            <div class="radio-card-inner">
+              <div class="radio-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="radio-card-title">Owner</div>
+                <div class="radio-card-sub">Self-occupied / vacant</div>
+              </div>
+            </div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="ownershipStatus" value="Tenant" />
+            <div class="radio-card-inner">
+              <div class="radio-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>
+                </svg>
+              </div>
+              <div>
+                <div class="radio-card-title">Tenant</div>
+                <div class="radio-card-sub">Rented unit</div>
+              </div>
+            </div>
+          </label>
+        </div>
+        <span id="ownershipError" class="error-msg" style="margin-top: 8px;">Please select Owner or Tenant.</span>
+
+        <!-- Conditional Landlord Information Subsection -->
+        <div id="landlordAccordion" class="accordion">
+          <div class="accordion-inner">
+            <div class="subsection-box">
+              <div class="subsection-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Landlord Information (Required for Tenants)</span>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="ownerName">Full Name of Unit Owner <span class="req">*</span></label>
+                  <input type="text" id="ownerName" name="ownerName" class="input" placeholder="e.g. Suresh Gupta" />
+                  <span id="ownerNameError" class="error-msg">Enter a valid name (letters, spaces, . or - only, min 2 chars).</span>
+                </div>
+
+                <div class="field">
+                  <label for="ownerMobile">Owner's Contact Number <span class="req">*</span></label>
+                  <div id="ownerMobileGroup" class="input-group">
+                    <span class="input-prefix">+91</span>
+                    <input type="tel" id="ownerMobile" name="ownerMobile" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+                  </div>
+                  <span id="ownerMobileError" class="error-msg">Enter a valid 10-digit Indian mobile number (starts with 6–9).</span>
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <span class="field-label">Staying since (Month/Year, approximate) <span class="req">*</span></span>
+                  <div class="month-year-grid">
+                    <select id="stayingMonth" name="stayingMonth" class="select" aria-label="Staying since month">
+                      <option value="">Select Month</option>
+                      <option value="January">January</option>
+                      <option value="February">February</option>
+                      <option value="March">March</option>
+                      <option value="April">April</option>
+                      <option value="May">May</option>
+                      <option value="June">June</option>
+                      <option value="July">July</option>
+                      <option value="August">August</option>
+                      <option value="September">September</option>
+                      <option value="October">October</option>
+                      <option value="November">November</option>
+                      <option value="December">December</option>
+                    </select>
+                    <select id="stayingYear" name="stayingYear" class="select" aria-label="Staying since year">
+                      <option value="">Select Year</option>
+                    </select>
+                  </div>
+                  <span id="stayingSinceError" class="error-msg">Please select both month and year.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Chowkidar / Caretaker Details -->
+      <section class="section-card" aria-labelledby="sec4-title">
+        <div class="section-header">
+          <div class="section-step">04</div>
+          <div>
+            <h2 id="sec4-title" class="section-title">Chowkidar / Caretaker Details <span class="req">*</span></h2>
+            <p class="section-desc">Do you have a designated Chowkidar residing within your unit premises?</p>
+          </div>
+        </div>
+
+        <div class="radio-card-grid" role="radiogroup" aria-label="Has Chowkidar">
+          <label class="radio-card">
+            <input type="radio" name="hasChowkidar" value="Yes" />
+            <div class="radio-card-inner">
+              <div class="radio-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+              </div>
+              <div>
+                <div class="radio-card-title">Yes</div>
+                <div class="radio-card-sub">Resides on premises</div>
+              </div>
+            </div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="hasChowkidar" value="No" />
+            <div class="radio-card-inner">
+              <div class="radio-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </div>
+              <div>
+                <div class="radio-card-title">No</div>
+                <div class="radio-card-sub">Not applicable</div>
+              </div>
+            </div>
+          </label>
+        </div>
+        <span id="hasChowkidarError" class="error-msg" style="margin-top: 8px;">Please select Yes or No.</span>
+
+        <!-- Conditional Chowkidar Fields -->
+        <div id="chowkidarAccordion" class="accordion">
+          <div class="accordion-inner">
+            <div class="subsection-box emerald">
+              <div class="subsection-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>Caretaker Information</span>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="chowkidarName">Full Name of Chowkidar/Caretaker <span class="req">*</span></label>
+                  <input type="text" id="chowkidarName" name="chowkidarName" class="input" placeholder="e.g. Ramesh Kumar" />
+                  <span id="chowkidarNameError" class="error-msg">Enter a valid name (letters, spaces, . or - only, min 2 chars).</span>
+                </div>
+
+                <div class="field">
+                  <label for="chowkidarMobile">Chowkidar's Mobile Number <span class="req">*</span></label>
+                  <div id="chowkidarMobileGroup" class="input-group">
+                    <span class="input-prefix">+91</span>
+                    <input type="tel" id="chowkidarMobile" name="chowkidarMobile" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+                  </div>
+                  <span id="chowkidarMobileError" class="error-msg">Enter a valid 10-digit Indian mobile number (starts with 6–9).</span>
+                </div>
+
+                <div class="field">
+                  <label for="chowkidarMembers">Chowkidar Family Members Residing <span class="req">*</span></label>
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn" data-target="chowkidarMembers" data-action="dec" aria-label="Decrease chowkidar family members">−</button>
+                    <input type="number" id="chowkidarMembers" name="chowkidarMembers" class="stepper-input" min="1" max="20" value="1" />
+                    <button type="button" class="stepper-btn" data-target="chowkidarMembers" data-action="inc" aria-label="Increase chowkidar family members">+</button>
+                  </div>
+                  <span id="chowkidarMembersError" class="error-msg">Minimum 1 member is required.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Last Question: Annual Maintenance Paid Upto -->
+        <div class="maintenance-divider">
+          <div class="field" style="max-width: 340px;">
+            <label for="annualMaintenancePaidUpto">Annual Maintenance Paid Upto <span class="req">*</span></label>
+            <select id="annualMaintenancePaidUpto" name="annualMaintenancePaidUpto" class="select" required>
+              <option value="" disabled selected>Select Financial Year</option>
+              <option value="2021-22">2021-22</option>
+              <option value="2022-23">2022-23</option>
+              <option value="2023-24">2023-24</option>
+              <option value="2024-25">2024-25</option>
+              <option value="2025-26">2025-26</option>
+              <option value="2026-27">2026-27</option>
+            </select>
+            <span id="maintenanceError" class="error-msg">Please select the financial year.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit Bar -->
+      <div class="submit-bar">
+        <span class="demo-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Demo mode — data is simulated locally (no Sheet connected yet)
+        </span>
+        <button type="submit" id="submitBtn" class="submit-btn">
+          <span id="submitBtnText">Submit Directory Form</span>
+          <svg id="submitArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span id="submitSpinner" class="spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </form>
+
+    <!-- CONFIRMATION VIEW -->
+    <section id="successCard" class="success-card" aria-live="polite">
+      <div class="success-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="success-title">Response Recorded!</h2>
+      <p class="success-sub">Submitted for Sreshtha Vihar Managing Committee. Review your summary and JSON payload below.</p>
+
+      <div id="summaryTable" class="summary-table"></div>
+
+      <button type="button" id="jsonToggleBtn" class="json-toggle-btn" aria-expanded="false">
+        <span>Developer: View JSON Payload</span>
+        <svg id="jsonChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div id="jsonAccordion" class="accordion">
+        <div class="accordion-inner">
+          <div class="json-box">
+            <button type="button" id="copyJsonBtn" class="copy-btn">Copy</button>
+            <pre id="jsonPreview"></pre>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="resetBtn" class="secondary-btn">Submit Another Response</button>
+    </section>
+
+    <footer class="site-footer">
+      Sreshtha Vihar Managing Committee • Interactive Frontend Demo
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const selectedFloors = new Set();
+      let hasStiltParking = true;
+
+      // Populate House Number Dropdown (1 to 153)
+      const houseNumberSelect = document.getElementById('houseNumber');
+      for (let h = 1; h <= 153; h++) {
+        const opt = document.createElement('option');
+        opt.value = String(h);
+        opt.textContent = `House ${h}`;
+        houseNumberSelect.appendChild(opt);
+      }
+
+      // Populate Year Dropdown (current year down to 1985)
+      const stayingYearSelect = document.getElementById('stayingYear');
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear; y >= 1985; y--) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        stayingYearSelect.appendChild(opt);
+      }
+
+      // DOM References
+      const form = document.getElementById('directoryForm');
+      const noEmailCheckbox = document.getElementById('noEmailCheckbox');
+      const emailInput = document.getElementById('email');
+      const emailReqStar = document.getElementById('emailReqStar');
+      const maintenanceSelect = document.getElementById('annualMaintenancePaidUpto');
+      const successCard = document.getElementById('successCard');
+      const progressBar = document.getElementById('progressBar');
+      const progressLabel = document.getElementById('progressLabel');
+
+      const rulesCard = document.getElementById('rulesCard');
+      const rulesToggle = document.getElementById('rulesToggle');
+      const rulesAccordion = document.getElementById('rulesAccordion');
+
+      const btnStiltYes = document.getElementById('btnStiltYes');
+      const btnStiltNo = document.getElementById('btnStiltNo');
+      const buildingBase = document.getElementById('buildingBase');
+      const baseText = document.getElementById('baseText');
+      const floorPlates = document.querySelectorAll('.floor-plate');
+      const floorSummaryPill = document.getElementById('floorSummaryPill');
+      const clearFloorsBtn = document.getElementById('clearFloorsBtn');
+      const floorSection = document.getElementById('floorSection');
+
+      const landlordAccordion = document.getElementById('landlordAccordion');
+      const chowkidarAccordion = document.getElementById('chowkidarAccordion');
+
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const submitArrow = document.getElementById('submitArrow');
+      const submitSpinner = document.getElementById('submitSpinner');
+
+      const summaryTable = document.getElementById('summaryTable');
+      const jsonToggleBtn = document.getElementById('jsonToggleBtn');
+      const jsonAccordion = document.getElementById('jsonAccordion');
+      const jsonChevron = document.getElementById('jsonChevron');
+      const jsonPreview = document.getElementById('jsonPreview');
+      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      // 1. Rules Accordion Toggle
+      rulesToggle.addEventListener('click', () => {
+        const isOpen = rulesCard.classList.toggle('open');
+        rulesAccordion.classList.toggle('open', isOpen);
+        rulesToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      // 2. Progress Bar Calculation
+      function updateProgress() {
+        let filled = 0;
+        let total = 8;
+
+        if (noEmailCheckbox.checked || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) filled++;
+        if (isValidName(document.getElementById('fullName').value)) filled++;
+        if (houseNumberSelect.value) filled++;
+        if (/^[6-9]\d{9}$/.test(document.getElementById('mobileNumber').value.trim())) filled++;
+        if (selectedFloors.size > 0) filled++;
+        if (maintenanceSelect.value) filled++;
+
+        const ownership = document.querySelector('input[name="ownershipStatus"]:checked');
+        if (ownership) {
+          filled++;
+          if (ownership.value === 'Tenant') {
+            total += 3;
+            if (isValidName(document.getElementById('ownerName').value)) filled++;
+            if (/^[6-9]\d{9}$/.test(document.getElementById('ownerMobile').value.trim())) filled++;
+            if (document.getElementById('stayingMonth').value && stayingYearSelect.value) filled++;
+          }
+        }
+
+        const chowkidar = document.querySelector('input[name="hasChowkidar"]:checked');
+        if (chowkidar) {
+          filled++;
+          if (chowkidar.value === 'Yes') {
+            total += 2;
+            if (isValidName(document.getElementById('chowkidarName').value)) filled++;
+            if (/^[6-9]\d{9}$/.test(document.getElementById('chowkidarMobile').value.trim())) filled++;
+          }
+        }
+
+        const pct = Math.min(100, Math.round((filled / total) * 100));
+        progressBar.style.width = `${pct}%`;
+        progressLabel.textContent = `${pct}% complete`;
+      }
+
+      // No Email ID checkbox handler
+      noEmailCheckbox.addEventListener('change', () => {
+        if (noEmailCheckbox.checked) {
+          emailInput.value = '';
+          emailInput.disabled = true;
+          emailInput.removeAttribute('required');
+          emailReqStar.style.display = 'none';
+          setError('emailError', false, 'email');
+        } else {
+          emailInput.disabled = false;
+          emailInput.setAttribute('required', 'required');
+          emailReqStar.style.display = 'inline';
+        }
+        updateProgress();
+      });
+
+      // Name sanitizer & validator (letters, spaces, dots, hyphens only, min 2 chars)
+      function isValidName(val) {
+        const trimmed = val.trim();
+        return trimmed.length >= 2 && /^[A-Za-z.\s-]+$/.test(trimmed);
+      }
+
+      ['fullName', 'ownerName', 'chowkidarName'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          const cleaned = el.value.replace(/[^A-Za-z.\s-]/g, '');
+          if (el.value !== cleaned) {
+            el.value = cleaned;
+            setError(`${id}Error`, true, id);
+          } else {
+            setError(`${id}Error`, false, id);
+          }
+          updateProgress();
+        });
+      });
+
+      // 3. Stilt / Without Stilt Toggle
+      function setStiltMode(isStilt) {
+        hasStiltParking = isStilt;
+        btnStiltYes.classList.toggle('active', isStilt);
+        btnStiltNo.classList.toggle('active', !isStilt);
+        buildingBase.classList.toggle('no-stilt', !isStilt);
+        baseText.textContent = isStilt ? 'Stilt Parking (G)' : 'Ground Plinth & Garden';
+
+        const stiltScene = buildingBase.querySelector('.stilt-scene');
+        const gardenScene = buildingBase.querySelector('.garden-scene');
+        if (stiltScene) stiltScene.setAttribute('aria-hidden', String(!isStilt));
+        if (gardenScene) gardenScene.setAttribute('aria-hidden', String(isStilt));
+
+        document.querySelectorAll('.floor-label').forEach(label => {
+          label.textContent = isStilt ? label.dataset.labelStilt : label.dataset.labelNostilt;
+        });
+      }
+
+      btnStiltYes.addEventListener('click', () => setStiltMode(true));
+      btnStiltNo.addEventListener('click', () => setStiltMode(false));
+
+      // 4. Interactive 4-Floor Building Picker
+      function updateFloorUI() {
+        const floorsSorted = ['1F', '2F', '3F', '4F'].filter(f => selectedFloors.has(f));
+        if (floorsSorted.length === 0) {
+          floorSummaryPill.textContent = 'No floors selected yet';
+          floorSummaryPill.classList.remove('has-selection');
+          clearFloorsBtn.disabled = true;
+        } else {
+          floorSummaryPill.textContent = `Selected: ${floorsSorted.join(', ')}`;
+          floorSummaryPill.classList.add('has-selection');
+          clearFloorsBtn.disabled = false;
+          setError('floorError', false);
+        }
+        updateProgress();
+      }
+
+      floorPlates.forEach(plate => {
+        plate.addEventListener('click', () => {
+          const floor = plate.dataset.floor;
+          if (selectedFloors.has(floor)) {
+            selectedFloors.delete(floor);
+            plate.classList.remove('selected');
+            plate.setAttribute('aria-pressed', 'false');
+          } else {
+            selectedFloors.add(floor);
+            plate.classList.add('selected');
+            plate.setAttribute('aria-pressed', 'true');
+          }
+          updateFloorUI();
+        });
+      });
+
+      clearFloorsBtn.addEventListener('click', () => {
+        selectedFloors.clear();
+        floorPlates.forEach(p => {
+          p.classList.remove('selected');
+          p.setAttribute('aria-pressed', 'false');
+        });
+        updateFloorUI();
+      });
+
+      // 5. Stepper (+/-) Buttons for Family & Chowkidar Members
+      document.querySelectorAll('.stepper-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (!target) return;
+          const min = parseInt(target.min, 10) || 1;
+          const max = parseInt(target.max, 10) || 30;
+          let val = parseInt(target.value, 10);
+          if (isNaN(val)) val = min;
+          if (btn.dataset.action === 'inc' && val < max) val++;
+          if (btn.dataset.action === 'dec' && val > min) val--;
+          target.value = String(val);
+          updateProgress();
+        });
+      });
+
+      // 6. Numeric-only sanitizer for Mobile inputs
+      ['mobileNumber', 'ownerMobile', 'chowkidarMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          el.value = el.value.replace(/\D/g, '').slice(0, 10);
+          if (el.value.length === 10 && /^[6-9]\d{9}$/.test(el.value)) {
+            setError(`${id}Error`, false, `${id}Group`);
+          }
+          updateProgress();
+        });
+      });
+
+      // 7. Conditional Landlord Section (Tenant)
+      document.querySelectorAll('input[name="ownershipStatus"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          setError('ownershipError', false);
+          if (radio.value === 'Tenant' && radio.checked) {
+            landlordAccordion.classList.add('open');
+          } else {
+            landlordAccordion.classList.remove('open');
+            clearLandlordFields();
+          }
+          updateProgress();
+        });
+      });
+
+      function clearLandlordFields() {
+        document.getElementById('ownerName').value = '';
+        document.getElementById('ownerMobile').value = '';
+        document.getElementById('stayingMonth').value = '';
+        stayingYearSelect.value = '';
+        setError('ownerNameError', false, 'ownerName');
+        setError('ownerMobileError', false, 'ownerMobileGroup');
+        setError('stayingSinceError', false);
+        document.getElementById('stayingMonth').classList.remove('invalid');
+        stayingYearSelect.classList.remove('invalid');
+      }
+
+      // 8. Conditional Chowkidar Section (Yes)
+      document.querySelectorAll('input[name="hasChowkidar"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          setError('hasChowkidarError', false);
+          if (radio.value === 'Yes' && radio.checked) {
+            chowkidarAccordion.classList.add('open');
+          } else {
+            chowkidarAccordion.classList.remove('open');
+            clearChowkidarFields();
+          }
+          updateProgress();
+        });
+      });
+
+      function clearChowkidarFields() {
+        document.getElementById('chowkidarName').value = '';
+        document.getElementById('chowkidarMobile').value = '';
+        document.getElementById('chowkidarMembers').value = '1';
+        setError('chowkidarNameError', false, 'chowkidarName');
+        setError('chowkidarMobileError', false, 'chowkidarMobileGroup');
+        setError('chowkidarMembersError', false);
+      }
+
+      // Update progress on typing
+      form.addEventListener('input', updateProgress);
+      form.addEventListener('change', updateProgress);
+
+      // 9. Validation helper
+      function setError(errorId, show, fieldId) {
+        const errEl = document.getElementById(errorId);
+        if (errEl) errEl.classList.toggle('visible', show);
+        if (fieldId) {
+          const fieldEl = document.getElementById(fieldId);
+          if (fieldEl) fieldEl.classList.toggle('invalid', show);
+        }
+      }
+
+      function validateForm() {
+        let firstInvalid = null;
+        const markInvalid = (el) => { if (!firstInvalid) firstInvalid = el; };
+
+        // Email (optional if No Email ID checked)
+        const emailOk = noEmailCheckbox.checked || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        setError('emailError', !emailOk, 'email');
+        if (!emailOk) markInvalid(emailInput);
+
+        // Full Name (strict name check)
+        const fullName = document.getElementById('fullName');
+        const nameOk = isValidName(fullName.value);
+        setError('fullNameError', !nameOk, 'fullName');
+        if (!nameOk) markInvalid(fullName);
+
+        // House Number (1-153 dropdown)
+        const houseOk = houseNumberSelect.value !== '';
+        setError('houseNumberError', !houseOk, 'houseNumber');
+        if (!houseOk) markInvalid(houseNumberSelect);
+
+        // Mobile (10 digits starting with 6-9)
+        const mobile = document.getElementById('mobileNumber');
+        const mobileOk = /^[6-9]\d{9}$/.test(mobile.value.trim());
+        setError('mobileNumberError', !mobileOk, 'mobileGroup');
+        if (!mobileOk) markInvalid(mobile);
+
+        // Family Members
+        const familyMembers = document.getElementById('familyMembers');
+        const famOk = parseInt(familyMembers.value, 10) >= 1;
+        setError('familyMembersError', !famOk);
+        if (!famOk) markInvalid(familyMembers);
+
+        // Floors
+        if (selectedFloors.size === 0) {
+          setError('floorError', true);
+          floorSection.classList.remove('shake');
+          void floorSection.offsetWidth;
+          floorSection.classList.add('shake');
+          markInvalid(floorSection);
+        } else {
+          setError('floorError', false);
+        }
+
+        // Ownership Status
+        const ownership = document.querySelector('input[name="ownershipStatus"]:checked');
+        setError('ownershipError', !ownership);
+        if (!ownership) {
+          markInvalid(document.getElementById('sec3-title'));
+        } else if (ownership.value === 'Tenant') {
+          const ownerName = document.getElementById('ownerName');
+          const ownerNameOk = isValidName(ownerName.value);
+          setError('ownerNameError', !ownerNameOk, 'ownerName');
+          if (!ownerNameOk) markInvalid(ownerName);
+
+          const ownerMobile = document.getElementById('ownerMobile');
+          const ownerMobileOk = /^[6-9]\d{9}$/.test(ownerMobile.value.trim());
+          setError('ownerMobileError', !ownerMobileOk, 'ownerMobileGroup');
+          if (!ownerMobileOk) markInvalid(ownerMobile);
+
+          const m = document.getElementById('stayingMonth');
+          const y = stayingYearSelect;
+          const stayOk = Boolean(m.value && y.value);
+          setError('stayingSinceError', !stayOk);
+          m.classList.toggle('invalid', !m.value && !stayOk);
+          y.classList.toggle('invalid', !y.value && !stayOk);
+          if (!stayOk) markInvalid(m);
+        }
+
+        // Chowkidar
+        const chowkidar = document.querySelector('input[name="hasChowkidar"]:checked');
+        setError('hasChowkidarError', !chowkidar);
+        if (!chowkidar) {
+          markInvalid(document.getElementById('sec4-title'));
+        } else if (chowkidar.value === 'Yes') {
+          const cName = document.getElementById('chowkidarName');
+          const cNameOk = isValidName(cName.value);
+          setError('chowkidarNameError', !cNameOk, 'chowkidarName');
+          if (!cNameOk) markInvalid(cName);
+
+          const cMobile = document.getElementById('chowkidarMobile');
+          const cMobileOk = /^[6-9]\d{9}$/.test(cMobile.value.trim());
+          setError('chowkidarMobileError', !cMobileOk, 'chowkidarMobileGroup');
+          if (!cMobileOk) markInvalid(cMobile);
+
+          const cMembers = document.getElementById('chowkidarMembers');
+          const cMemOk = parseInt(cMembers.value, 10) >= 1;
+          setError('chowkidarMembersError', !cMemOk);
+          if (!cMemOk) markInvalid(cMembers);
+        }
+
+        // Annual Maintenance Paid Upto
+        const maintOk = maintenanceSelect.value !== '';
+        setError('maintenanceError', !maintOk, 'annualMaintenancePaidUpto');
+        if (!maintOk) markInvalid(maintenanceSelect);
+
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return false;
+        }
+        return true;
+      }
+
+      // 10. Submit Handler (Simulated 1s Demo Delay)
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Honeypot check
+        if (document.getElementById('website').value.trim() !== '') return;
+
+        if (!validateForm()) return;
+
+        submitBtn.disabled = true;
+        submitBtnText.textContent = 'Submitting...';
+        submitArrow.style.display = 'none';
+        submitSpinner.style.display = 'inline-block';
+
+        const floorsSorted = ['1F', '2F', '3F', '4F'].filter(f => selectedFloors.has(f));
+        const ownershipVal = document.querySelector('input[name="ownershipStatus"]:checked').value;
+        const hasChowkidarVal = document.querySelector('input[name="hasChowkidar"]:checked').value;
+
+        const payload = {
+          submittedAt: new Date().toISOString(),
+          noEmailId: noEmailCheckbox.checked,
+          email: noEmailCheckbox.checked ? 'No Email ID' : emailInput.value.trim(),
+          fullName: document.getElementById('fullName').value.trim(),
+          houseNumber: houseNumberSelect.value,
+          hasStiltParking,
+          floors: floorsSorted,
+          selectedFloors: floorsSorted,
+          mobileNumber: `+91${document.getElementById('mobileNumber').value.trim()}`,
+          familyMembers: parseInt(document.getElementById('familyMembers').value, 10),
+          ownershipStatus: ownershipVal,
+          landlord: ownershipVal === 'Tenant' ? {
+            ownerName: document.getElementById('ownerName').value.trim(),
+            ownerMobile: `+91${document.getElementById('ownerMobile').value.trim()}`,
+            stayingSince: `${document.getElementById('stayingMonth').value} ${stayingYearSelect.value}`
+          } : null,
+          hasChowkidar: hasChowkidarVal,
+          chowkidar: hasChowkidarVal === 'Yes' ? {
+            fullName: document.getElementById('chowkidarName').value.trim(),
+            mobileNumber: `+91${document.getElementById('chowkidarMobile').value.trim()}`,
+            familyMembers: parseInt(document.getElementById('chowkidarMembers').value, 10)
+          } : null,
+          annualMaintenancePaidUpto: maintenanceSelect.value
+        };
+
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        submitBtn.disabled = false;
+        submitBtnText.textContent = 'Submit Directory Form';
+        submitArrow.style.display = 'inline-block';
+        submitSpinner.style.display = 'none';
+
+        const rows = [
+          ['House & Floor(s)', `House ${payload.houseNumber} • ${payload.floors.join(', ')}`],
+          ['Parking Type', payload.hasStiltParking ? 'With Stilt Parking' : 'Without Stilt (Ground = 1F)'],
+          ['Resident Name', payload.fullName],
+          ['Email', payload.email],
+          ['Mobile Number', payload.mobileNumber],
+          ['Family Members', String(payload.familyMembers)],
+          ['Occupancy Status', payload.ownershipStatus]
+        ];
+
+        if (payload.landlord) {
+          rows.push(['Unit Owner', `${payload.landlord.ownerName} (${payload.landlord.ownerMobile})`]);
+          rows.push(['Staying Since', payload.landlord.stayingSince]);
+        }
+
+        rows.push([
+          'Chowkidar',
+          payload.chowkidar
+            ? `${payload.chowkidar.fullName} (${payload.chowkidar.mobileNumber}) • ${payload.chowkidar.familyMembers} member(s)`
+            : 'No'
+        ]);
+        rows.push(['Annual Maintenance Paid Upto', payload.annualMaintenancePaidUpto]);
+
+        summaryTable.innerHTML = rows.map(([k, v]) => `
+          <div class="summary-row">
+            <span class="summary-key">${k}</span>
+            <span class="summary-val">${v}</span>
+          </div>
+        `).join('');
+
+        jsonPreview.textContent = JSON.stringify(payload, null, 2);
+
+        form.style.display = 'none';
+        rulesCard.style.display = 'none';
+        successCard.classList.add('visible');
+        progressBar.style.width = '100%';
+        progressLabel.textContent = 'Submitted';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 11. JSON Drawer & Copy
+      jsonToggleBtn.addEventListener('click', () => {
+        const isOpen = jsonAccordion.classList.toggle('open');
+        jsonToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        jsonChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      copyJsonBtn.addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = jsonPreview.textContent;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          copyJsonBtn.textContent = 'Copied!';
+          setTimeout(() => (copyJsonBtn.textContent = 'Copy'), 1500);
+        } catch (err) {
+          copyJsonBtn.textContent = 'Failed';
+        }
+        document.body.removeChild(ta);
+      });
+
+      // 12. Reset Form
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        emailInput.disabled = false;
+        emailInput.setAttribute('required', 'required');
+        emailReqStar.style.display = 'inline';
+        selectedFloors.clear();
+        floorPlates.forEach(p => {
+          p.classList.remove('selected');
+          p.setAttribute('aria-pressed', 'false');
+        });
+        setStiltMode(true);
+        updateFloorUI();
+        landlordAccordion.classList.remove('open');
+        chowkidarAccordion.classList.remove('open');
+        jsonAccordion.classList.remove('open');
+        jsonChevron.style.transform = 'rotate(0deg)';
+        form.style.display = 'flex';
+        rulesCard.style.display = 'block';
+        successCard.classList.remove('visible');
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Initial progress
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
