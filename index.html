@@ -884,9 +884,7 @@
     }
 
     .bldg-base.no-stilt {
-      background: linear-gradient(180deg, #E8EFE9 0%, #D9E5DC 65%, #CFC9BC 100%);
-      border-top-color: #78716C;
-      min-height: 72px;
+      display: none;
     }
 
     .base-scene-wrap {
@@ -1556,7 +1554,7 @@
         <!-- Stilt / No Stilt Toggle -->
         <div class="parking-toggle-bar" role="group" aria-label="Parking type">
           <button type="button" id="btnStiltYes" class="parking-btn active">With Stilt Parking</button>
-          <button type="button" id="btnStiltNo" class="parking-btn">Without Stilt (Ground = 1F)</button>
+          <button type="button" id="btnStiltNo" class="parking-btn">Without Stilt</button>
         </div>
 
         <!-- Architectural Elevation Illustration -->
@@ -1576,8 +1574,8 @@
               <button type="button" class="floor-plate" data-floor="4F" aria-pressed="false">
                 <div class="floor-top-row">
                   <div class="floor-meta">
-                    <span class="floor-tag">4F</span>
-                    <span class="floor-label" data-label-stilt="Fourth Floor" data-label-nostilt="Third Floor (above G)">Fourth Floor</span>
+                    <span class="floor-tag" data-tag-stilt="4F" data-tag-nostilt="3F">4F</span>
+                    <span class="floor-label" data-label-stilt="Fourth Floor" data-label-nostilt="Third Floor">Fourth Floor</span>
                   </div>
                   <span class="floor-check" aria-hidden="true">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1596,8 +1594,8 @@
               <button type="button" class="floor-plate" data-floor="3F" aria-pressed="false">
                 <div class="floor-top-row">
                   <div class="floor-meta">
-                    <span class="floor-tag">3F</span>
-                    <span class="floor-label" data-label-stilt="Third Floor" data-label-nostilt="Second Floor (above G)">Third Floor</span>
+                    <span class="floor-tag" data-tag-stilt="3F" data-tag-nostilt="2F">3F</span>
+                    <span class="floor-label" data-label-stilt="Third Floor" data-label-nostilt="Second Floor">Third Floor</span>
                   </div>
                   <span class="floor-check" aria-hidden="true">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1616,8 +1614,8 @@
               <button type="button" class="floor-plate" data-floor="2F" aria-pressed="false">
                 <div class="floor-top-row">
                   <div class="floor-meta">
-                    <span class="floor-tag">2F</span>
-                    <span class="floor-label" data-label-stilt="Second Floor" data-label-nostilt="First Floor (above G)">Second Floor</span>
+                    <span class="floor-tag" data-tag-stilt="2F" data-tag-nostilt="1F">2F</span>
+                    <span class="floor-label" data-label-stilt="Second Floor" data-label-nostilt="First Floor">Second Floor</span>
                   </div>
                   <span class="floor-check" aria-hidden="true">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1636,8 +1634,8 @@
               <button type="button" class="floor-plate" data-floor="1F" aria-pressed="false">
                 <div class="floor-top-row">
                   <div class="floor-meta">
-                    <span class="floor-tag">1F</span>
-                    <span class="floor-label" data-label-stilt="First Floor/Upper Ground Floor" data-label-nostilt="Ground Floor (entered as 1F)">First Floor/Upper Ground Floor</span>
+                    <span class="floor-tag" data-tag-stilt="1F" data-tag-nostilt="GF">1F</span>
+                    <span class="floor-label" data-label-stilt="First Floor/Upper Ground Floor" data-label-nostilt="Ground Floor">First Floor/Upper Ground Floor</span>
                   </div>
                   <span class="floor-check" aria-hidden="true">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -2181,6 +2179,10 @@
 
         document.querySelectorAll('.floor-label').forEach(label => {
           label.textContent = isStilt ? label.dataset.labelStilt : label.dataset.labelNostilt;
+        });
+
+        document.querySelectorAll('.floor-tag').forEach(tag => {
+          tag.textContent = isStilt ? tag.dataset.tagStilt : tag.dataset.tagNostilt;
         });
       }
 
