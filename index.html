@@ -1406,6 +1406,95 @@
       background: #F7FDF9;
     }
 
+    /* Preview Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: 20px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.35);
+      padding: 24px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-ink);
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (min-width: 540px) {
+      .modal-actions {
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+    }
+
+    .success-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .success-actions .secondary-btn {
+      margin-top: 0;
+    }
+
+    .download-btn {
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent-forest);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .download-btn:hover {
+      background: #0D6E45;
+      transform: translateY(-1px);
+    }
+
     .site-footer {
       text-align: center;
       font-size: 12px;
@@ -1981,12 +2070,28 @@
           Submitted securely to Sreshtha Vihar Managing Committee
         </span>
         <button type="submit" id="submitBtn" class="submit-btn">
-          <span id="submitBtnText">Submit Directory Form</span>
+          <span id="submitBtnText">Preview &amp; Submit</span>
           <svg id="submitArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           <span id="submitSpinner" class="spinner" aria-hidden="true"></span>
         </button>
       </div>
     </form>
+
+    <!-- PREVIEW MODAL (Before Submitting) -->
+    <div id="previewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+      <div class="modal-card">
+        <h2 id="previewModalTitle" class="modal-title">Review Your Details</h2>
+        <p class="modal-sub">Please verify everything below before submitting to Sreshtha Vihar Managing Committee.</p>
+        <div id="previewTable" class="summary-table"></div>
+        <div class="modal-actions">
+          <button type="button" id="previewEditBtn" class="secondary-btn" style="margin-top: 0;">Go Back &amp; Edit</button>
+          <button type="button" id="confirmSubmitBtn" class="submit-btn">
+            <span id="confirmBtnText">Confirm &amp; Submit</span>
+            <span id="confirmSpinner" class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- CONFIRMATION VIEW -->
     <section id="successCard" class="success-card" aria-live="polite">
@@ -2006,12 +2111,19 @@
         <div class="accordion-inner">
           <div class="json-box">
             <button type="button" id="copyJsonBtn" class="copy-btn">Copy</button>
-            <pre id="jsonPreview"></pre>
+            <pre id="jsonPreview">{}</pre>
           </div>
         </div>
       </div>
 
-      <button type="button" id="resetBtn" class="secondary-btn">Submit Another Response</button>
+      <div class="success-actions">
+        <button type="button" id="downloadBtn" class="download-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Receipt (.txt)
+        </button>
+        <button type="button" id="editAfterSubmitBtn" class="secondary-btn">Edit Response</button>
+        <button type="button" id="resetBtn" class="secondary-btn">Submit Another</button>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -2082,6 +2194,93 @@
       const jsonPreview = document.getElementById('jsonPreview');
       const copyJsonBtn = document.getElementById('copyJsonBtn');
       const resetBtn = document.getElementById('resetBtn');
+      const previewModal = document.getElementById('previewModal');
+      const previewTable = document.getElementById('previewTable');
+      const previewEditBtn = document.getElementById('previewEditBtn');
+      const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+      const confirmBtnText = document.getElementById('confirmBtnText');
+      const confirmSpinner = document.getElementById('confirmSpinner');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const editAfterSubmitBtn = document.getElementById('editAfterSubmitBtn');
+
+      let lastPayload = null;
+      let currentSubmissionId = null;
+
+      function generateSubmissionId() {
+        return `SV-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+      }
+
+      function buildPayload() {
+        if (!currentSubmissionId) {
+          currentSubmissionId = generateSubmissionId();
+        }
+        const floorsSorted = ['1F', '2F', '3F', '4F'].filter(f => selectedFloors.has(f));
+        const ownershipVal = document.querySelector('input[name="ownershipStatus"]:checked').value;
+        const hasChowkidarVal = document.querySelector('input[name="hasChowkidar"]:checked').value;
+
+        return {
+          submissionId: currentSubmissionId,
+          submittedAt: new Date().toISOString(),
+          website: document.getElementById('website').value.trim(),
+          noEmailId: noEmailCheckbox.checked,
+          email: noEmailCheckbox.checked ? 'No Email ID' : emailInput.value.trim(),
+          fullName: document.getElementById('fullName').value.trim(),
+          houseNumber: houseNumberSelect.value,
+          hasStiltParking,
+          floors: floorsSorted,
+          selectedFloors: floorsSorted,
+          mobileNumber: `+91${document.getElementById('mobileNumber').value.trim()}`,
+          familyMembers: parseInt(document.getElementById('familyMembers').value, 10),
+          ownershipStatus: ownershipVal,
+          landlord: ownershipVal === 'Tenant' ? {
+            ownerName: document.getElementById('ownerName').value.trim(),
+            ownerMobile: `+91${document.getElementById('ownerMobile').value.trim()}`,
+            stayingSince: `${document.getElementById('stayingMonth').value} ${stayingYearSelect.value}`
+          } : null,
+          hasChowkidar: hasChowkidarVal,
+          chowkidar: hasChowkidarVal === 'Yes' ? {
+            fullName: document.getElementById('chowkidarName').value.trim(),
+            mobileNumber: `+91${document.getElementById('chowkidarMobile').value.trim()}`,
+            familyMembers: parseInt(document.getElementById('chowkidarMembers').value, 10)
+          } : null,
+          annualMaintenancePaidUpto: maintenanceSelect.value
+        };
+      }
+
+      function buildSummaryRows(payload) {
+        const rows = [
+          ['House & Floor(s)', `House ${payload.houseNumber} • ${payload.floors.join(', ')}`],
+          ['Parking Type', payload.hasStiltParking ? 'With Stilt Parking' : 'Without Stilt (Ground = 1F)'],
+          ['Resident Name', payload.fullName],
+          ['Email', payload.email],
+          ['Mobile Number', payload.mobileNumber],
+          ['Family Members', String(payload.familyMembers)],
+          ['Occupancy Status', payload.ownershipStatus]
+        ];
+
+        if (payload.landlord) {
+          rows.push(['Unit Owner', `${payload.landlord.ownerName} (${payload.landlord.ownerMobile})`]);
+          rows.push(['Staying Since', payload.landlord.stayingSince]);
+        }
+
+        rows.push([
+          'Chowkidar',
+          payload.chowkidar
+            ? `${payload.chowkidar.fullName} (${payload.chowkidar.mobileNumber}) • ${payload.chowkidar.familyMembers} member(s)`
+            : 'No'
+        ]);
+        rows.push(['Annual Maintenance Paid Upto', payload.annualMaintenancePaidUpto]);
+        return rows;
+      }
+
+      function renderRows(container, rows) {
+        container.innerHTML = rows.map(([k, v]) => `
+          <div class="summary-row">
+            <span class="summary-key">${k}</span>
+            <span class="summary-val">${v}</span>
+          </div>
+        `).join('');
+      }
 
       // 1. Rules Accordion Toggle
       rulesToggle.addEventListener('click', () => {
@@ -2424,8 +2623,8 @@
         return true;
       }
 
-      // 10. Submit Handler (Simulated 1s Demo Delay)
-      form.addEventListener('submit', async (e) => {
+      // 10. Form Submit -> Open Preview Modal
+      form.addEventListener('submit', (e) => {
         e.preventDefault();
 
         // Honeypot check
@@ -2433,41 +2632,24 @@
 
         if (!validateForm()) return;
 
-        submitBtn.disabled = true;
-        submitBtnText.textContent = 'Submitting...';
-        submitArrow.style.display = 'none';
-        submitSpinner.style.display = 'inline-block';
+        lastPayload = buildPayload();
+        renderRows(previewTable, buildSummaryRows(lastPayload));
+        previewModal.classList.add('open');
+      });
 
-        const floorsSorted = ['1F', '2F', '3F', '4F'].filter(f => selectedFloors.has(f));
-        const ownershipVal = document.querySelector('input[name="ownershipStatus"]:checked').value;
-        const hasChowkidarVal = document.querySelector('input[name="hasChowkidar"]:checked').value;
+      // Preview Modal: Go Back & Edit
+      previewEditBtn.addEventListener('click', () => {
+        previewModal.classList.remove('open');
+      });
 
-        const payload = {
-          submittedAt: new Date().toISOString(),
-          website: document.getElementById('website').value.trim(),
-          noEmailId: noEmailCheckbox.checked,
-          email: noEmailCheckbox.checked ? 'No Email ID' : emailInput.value.trim(),
-          fullName: document.getElementById('fullName').value.trim(),
-          houseNumber: houseNumberSelect.value,
-          hasStiltParking,
-          floors: floorsSorted,
-          selectedFloors: floorsSorted,
-          mobileNumber: `+91${document.getElementById('mobileNumber').value.trim()}`,
-          familyMembers: parseInt(document.getElementById('familyMembers').value, 10),
-          ownershipStatus: ownershipVal,
-          landlord: ownershipVal === 'Tenant' ? {
-            ownerName: document.getElementById('ownerName').value.trim(),
-            ownerMobile: `+91${document.getElementById('ownerMobile').value.trim()}`,
-            stayingSince: `${document.getElementById('stayingMonth').value} ${stayingYearSelect.value}`
-          } : null,
-          hasChowkidar: hasChowkidarVal,
-          chowkidar: hasChowkidarVal === 'Yes' ? {
-            fullName: document.getElementById('chowkidarName').value.trim(),
-            mobileNumber: `+91${document.getElementById('chowkidarMobile').value.trim()}`,
-            familyMembers: parseInt(document.getElementById('chowkidarMembers').value, 10)
-          } : null,
-          annualMaintenancePaidUpto: maintenanceSelect.value
-        };
+      // Preview Modal: Confirm & Submit to Google Sheets
+      confirmSubmitBtn.addEventListener('click', async () => {
+        if (!lastPayload) return;
+
+        confirmSubmitBtn.disabled = true;
+        previewEditBtn.disabled = true;
+        confirmBtnText.textContent = 'Submitting...';
+        confirmSpinner.style.display = 'inline-block';
 
         try {
           const response = await fetch(APPS_SCRIPT_URL, {
@@ -2475,7 +2657,7 @@
             headers: {
               'Content-Type': 'text/plain;charset=utf-8'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(lastPayload)
           });
 
           const result = await response.json();
@@ -2483,10 +2665,11 @@
             throw new Error(result.message || 'Submission failed on server.');
           }
         } catch (err) {
-          submitBtn.disabled = false;
-          submitBtnText.textContent = 'Submit Directory Form';
-          submitArrow.style.display = 'inline-block';
-          submitSpinner.style.display = 'none';
+          confirmSubmitBtn.disabled = false;
+          previewEditBtn.disabled = false;
+          confirmBtnText.textContent = 'Confirm & Submit';
+          confirmSpinner.style.display = 'none';
+          previewModal.classList.remove('open');
           const errNote = document.querySelector('.demo-note');
           if (errNote) {
             errNote.style.color = '#DC2626';
@@ -2495,48 +2678,52 @@
           return;
         }
 
-        submitBtn.disabled = false;
-        submitBtnText.textContent = 'Submit Directory Form';
-        submitArrow.style.display = 'inline-block';
-        submitSpinner.style.display = 'none';
+        confirmSubmitBtn.disabled = false;
+        previewEditBtn.disabled = false;
+        confirmBtnText.textContent = 'Confirm & Submit';
+        confirmSpinner.style.display = 'none';
+        previewModal.classList.remove('open');
 
-        const rows = [
-          ['House & Floor(s)', `House ${payload.houseNumber} • ${payload.floors.join(', ')}`],
-          ['Parking Type', payload.hasStiltParking ? 'With Stilt Parking' : 'Without Stilt (Ground = 1F)'],
-          ['Resident Name', payload.fullName],
-          ['Email', payload.email],
-          ['Mobile Number', payload.mobileNumber],
-          ['Family Members', String(payload.familyMembers)],
-          ['Occupancy Status', payload.ownershipStatus]
-        ];
-
-        if (payload.landlord) {
-          rows.push(['Unit Owner', `${payload.landlord.ownerName} (${payload.landlord.ownerMobile})`]);
-          rows.push(['Staying Since', payload.landlord.stayingSince]);
-        }
-
-        rows.push([
-          'Chowkidar',
-          payload.chowkidar
-            ? `${payload.chowkidar.fullName} (${payload.chowkidar.mobileNumber}) • ${payload.chowkidar.familyMembers} member(s)`
-            : 'No'
-        ]);
-        rows.push(['Annual Maintenance Paid Upto', payload.annualMaintenancePaidUpto]);
-
-        summaryTable.innerHTML = rows.map(([k, v]) => `
-          <div class="summary-row">
-            <span class="summary-key">${k}</span>
-            <span class="summary-val">${v}</span>
-          </div>
-        `).join('');
-
-        jsonPreview.textContent = JSON.stringify(payload, null, 2);
+        renderRows(summaryTable, buildSummaryRows(lastPayload));
+        jsonPreview.textContent = JSON.stringify(lastPayload, null, 2);
 
         form.style.display = 'none';
         rulesCard.style.display = 'none';
         successCard.classList.add('visible');
         progressBar.style.width = '100%';
         progressLabel.textContent = 'Submitted';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Download Response Receipt (.txt)
+      downloadBtn.addEventListener('click', () => {
+        if (!lastPayload) return;
+        const rows = buildSummaryRows(lastPayload);
+        const lines = [
+          'SRESHTHA VIHAR MANAGING COMMITTEE',
+          'Resident Directory Form — Submission Receipt',
+          `Submitted At: ${new Date(lastPayload.submittedAt).toLocaleString('en-IN')}`,
+          '--------------------------------------------',
+          ...rows.map(([k, v]) => `${k}: ${v}`),
+          '--------------------------------------------'
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Sreshtha_Vihar_House_${lastPayload.houseNumber}_Receipt.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Edit Response After Submitting (keeps all entered fields intact)
+      editAfterSubmitBtn.addEventListener('click', () => {
+        successCard.classList.remove('visible');
+        form.style.display = 'flex';
+        rulesCard.style.display = 'block';
+        updateProgress();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
@@ -2564,6 +2751,8 @@
 
       // 12. Reset Form
       resetBtn.addEventListener('click', () => {
+        currentSubmissionId = null;
+        lastPayload = null;
         form.reset();
         emailInput.disabled = false;
         emailInput.setAttribute('required', 'required');
