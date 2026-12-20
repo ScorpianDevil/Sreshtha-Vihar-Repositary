@@ -1979,8 +1979,8 @@
       <!-- Submit Bar -->
       <div class="submit-bar">
         <span class="demo-note">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          Demo mode — data is simulated locally (no Sheet connected yet)
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Submitted securely to Sreshtha Vihar Managing Committee
         </span>
         <button type="submit" id="submitBtn" class="submit-btn">
           <span id="submitBtnText">Submit Directory Form</span>
@@ -2017,12 +2017,13 @@
     </section>
 
     <footer class="site-footer">
-      Sreshtha Vihar Managing Committee • Interactive Frontend Demo
+      Sreshtha Vihar Managing Committee • Resident Directory Portal
     </footer>
   </main>
 
   <script>
     (function () {
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyfQqQtwyzXtS58mnpFolx4iVhfkKds8gm6Ev8AwxFCCVtf0KAaFSXciDU-sM46ZSzfDg/exec';
       const selectedFloors = new Set();
       let hasStiltParking = true;
 
@@ -2441,6 +2442,7 @@
 
         const payload = {
           submittedAt: new Date().toISOString(),
+          website: document.getElementById('website').value.trim(),
           noEmailId: noEmailCheckbox.checked,
           email: noEmailCheckbox.checked ? 'No Email ID' : emailInput.value.trim(),
           fullName: document.getElementById('fullName').value.trim(),
@@ -2465,7 +2467,31 @@
           annualMaintenancePaidUpto: maintenanceSelect.value
         };
 
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        try {
+          const response = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          if (result.status !== 'success' && result.status !== 'ok') {
+            throw new Error(result.message || 'Submission failed on server.');
+          }
+        } catch (err) {
+          submitBtn.disabled = false;
+          submitBtnText.textContent = 'Submit Directory Form';
+          submitArrow.style.display = 'inline-block';
+          submitSpinner.style.display = 'none';
+          const errNote = document.querySelector('.demo-note');
+          if (errNote) {
+            errNote.style.color = '#DC2626';
+            errNote.textContent = 'Submission failed. Please check your internet connection and try again.';
+          }
+          return;
+        }
 
         submitBtn.disabled = false;
         submitBtnText.textContent = 'Submit Directory Form';
