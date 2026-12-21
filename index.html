@@ -1474,6 +1474,53 @@
       margin-top: 0;
     }
 
+    /* Data Privacy Notice & Consent Card */
+    .consent-card {
+      background: #FFFDF8;
+      border: 1px solid rgba(15, 81, 50, 0.22);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .consent-notice-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-forest);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .consent-notice-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .consent-check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-ink);
+      line-height: 1.45;
+      user-select: none;
+    }
+
+    .consent-check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent-emerald);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
     .download-btn {
       padding: 12px 22px;
       border-radius: 12px;
@@ -2057,10 +2104,28 @@
               <option value="2024-25">2024-25</option>
               <option value="2025-26">2025-26</option>
               <option value="2026-27">2026-27</option>
+              <option value="Don't Know/Not Sure">Don't Know/Not Sure</option>
+              <option value="New Resident">New Resident</option>
             </select>
             <span id="maintenanceError" class="error-msg">Please select the financial year.</span>
           </div>
         </div>
+      </section>
+
+      <!-- Data Privacy Notice & Consent (DPDP Act) -->
+      <section class="consent-card" aria-label="Data Privacy Notice and Consent">
+        <div class="consent-notice-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Data Privacy Notice</span>
+        </div>
+        <p class="consent-notice-text">
+          The Sreshtha Vihar Managing Committee collects the details in this form (name, house/floor number, contact details, family count, ownership/landlord, caretaker, and maintenance status) solely to maintain the internal Resident Directory, emergency communication, and society administration. Data is restricted to authorized Managing Committee office-bearers and will not be sold or shared with third-party marketers. To update or request removal of your details, please contact the Managing Committee.
+        </p>
+        <label class="consent-check-label" for="consentCheckbox">
+          <input type="checkbox" id="consentCheckbox" name="consentCheckbox" required />
+          <span>I have read the notice above and consent to the collection and use of these details by the Sreshtha Vihar Managing Committee for the stated purposes. Where details of a landlord or caretaker are included, I confirm I have their permission to share them. <span class="req">*</span></span>
+        </label>
+        <span id="consentError" class="error-msg" style="margin-top: 8px;">Please check the consent box to proceed.</span>
       </section>
 
       <!-- Submit Bar -->
@@ -2162,6 +2227,7 @@
       const emailInput = document.getElementById('email');
       const emailReqStar = document.getElementById('emailReqStar');
       const maintenanceSelect = document.getElementById('annualMaintenancePaidUpto');
+      const consentCheckbox = document.getElementById('consentCheckbox');
       const successCard = document.getElementById('successCard');
       const progressBar = document.getElementById('progressBar');
       const progressLabel = document.getElementById('progressLabel');
@@ -2243,7 +2309,8 @@
             mobileNumber: `+91${document.getElementById('chowkidarMobile').value.trim()}`,
             familyMembers: parseInt(document.getElementById('chowkidarMembers').value, 10)
           } : null,
-          annualMaintenancePaidUpto: maintenanceSelect.value
+          annualMaintenancePaidUpto: maintenanceSelect.value,
+          consentGiven: consentCheckbox.checked ? 'Yes' : 'No'
         };
       }
 
@@ -2615,6 +2682,11 @@
         const maintOk = maintenanceSelect.value !== '';
         setError('maintenanceError', !maintOk, 'annualMaintenancePaidUpto');
         if (!maintOk) markInvalid(maintenanceSelect);
+
+        // Consent Checkbox
+        const consentOk = consentCheckbox.checked;
+        setError('consentError', !consentOk);
+        if (!consentOk) markInvalid(consentCheckbox);
 
         if (firstInvalid) {
           firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
